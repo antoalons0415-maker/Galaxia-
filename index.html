@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universo Infinito - J Antonio ❤️ Nahomy</title>
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+    font-family:Arial, sans-serif;
+}
+.nombre{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:38px;
+    font-weight:bold;
+    text-align:center;
+    color:gold;
+    text-shadow:
+        0 0 10px #ffd700,
+        0 0 25px #ffcc00,
+        0 0 50px #ffaa00,
+        0 0 80px #ff8800;
+    pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<div class="nombre">
+    J Antonio ❤️ Nahomy
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 3000);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 150;
+
+/* 🌌 Fondo espacial con profundidad */
+function createStarField(count, depth){
+    const geometry = new THREE.BufferGeometry();
+    const vertices = [];
+
+    for(let i=0;i<count;i++){
+        vertices.push(
+            (Math.random()-0.5)*2000,
+            (Math.random()-0.5)*2000,
+            (Math.random()-0.5)*depth
+        );
+    }
+
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices,3));
+
+    const material = new THREE.PointsMaterial({
+        color:0xffffff,
+        size:2
+    });
+
+    const stars = new THREE.Points(geometry, material);
+    scene.add(stars);
+    return stars;
+}
+
+const starsBack = createStarField(2000, 2000);
+const starsMid  = createStarField(1500, 1000);
+const starsFront= createStarField(800, 500);
+
+/* 💖 Corazón grande partículas */
+const heartPoints=[];
+for(let t=0;t<Math.PI*2;t+=0.01){
+    let x=16*Math.pow(Math.sin(t),3);
+    let y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+    heartPoints.push(new THREE.Vector3(x*2,y*2,0));
+}
+
+const heartGeometry=new THREE.BufferGeometry().setFromPoints(heartPoints);
+const heartMaterial=new THREE.PointsMaterial({color:0xff1493,size:2});
+const bigHeart=new THREE.Points(heartGeometry,heartMaterial);
+scene.add(bigHeart);
+
+/* 💕 Corazones pequeños */
+function createSmallHeart(radius,speed){
+    const small=new THREE.Points(heartGeometry,heartMaterial);
+    small.scale.set(0.5,0.5,0.5);
+    scene.add(small);
+    return{mesh:small,radius:radius,speed:speed,angle:Math.random()*Math.PI*2};
+}
+
+const smallHearts=[
+    createSmallHeart(50,0.01),
+    createSmallHeart(70,0.008),
+    createSmallHeart(90,0.006)
+];
+
+/* ✨ 60 frases */
+const frases = Array.from({length:60}, (_,i)=>"Mi amor infinito "+(i+1));
+
+const fraseObjects=[];
+
+frases.forEach((texto,i)=>{
+    const canvas=document.createElement("canvas");
+    const ctx=canvas.getContext("2d");
+    canvas.width=512;
+    canvas.height=128;
+
+    ctx.fillStyle="#ffccff";
+    ctx.font="28px Arial";
+    ctx.fillText(texto,20,70);
+
+    const texture=new THREE.CanvasTexture(canvas);
+    const material=new THREE.SpriteMaterial({map:texture});
+    const sprite=new THREE.Sprite(material);
+
+    const angle=(i/frases.length)*Math.PI*2;
+    const radius=120;
+
+    sprite.position.set(
+        Math.cos(angle)*radius,
+        Math.sin(angle)*radius,
+        Math.sin(angle)*60
+    );
+
+    scene.add(sprite);
+    fraseObjects.push(sprite);
+});
+
+/* 🎬 Animación */
+function animate(){
+    requestAnimationFrame(animate);
+
+    bigHeart.rotation.y+=0.004;
+
+    smallHearts.forEach(h=>{
+        h.angle+=h.speed;
+        h.mesh.position.set(
+            Math.cos(h.angle)*h.radius,
+            Math.sin(h.angle)*h.radius,
+            Math.sin(h.angle)*30
+        );
+        h.mesh.rotation.y+=0.02;
+    });
+
+    fraseObjects.forEach(obj=>{
+        obj.lookAt(0,0,0);
+        obj.position.applyAxisAngle(new THREE.Vector3(0,1,0),0.001);
+    });
+
+    starsBack.rotation.y+=0.0003;
+    starsMid.rotation.y+=0.0006;
+    starsFront.rotation.y+=0.001;
+
+    renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+
+</body>
+</html>
